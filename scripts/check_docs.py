@@ -2,7 +2,8 @@
 """Docs check for the Paymove Wallet catalog repository.
 
 Checks that every JSON file parses, that the wallet docs and examples point
-to https://ai.paymove.io/mcp, and that no credential-shaped value is committed.
+to https://ai.paymove.io/mcp, that relative Markdown links resolve, and that
+no credential-shaped value is committed.
 """
 import json
 import re
@@ -19,7 +20,9 @@ REQUIRED = [
     "plugins/paymove/mcp.json",
     "plugins/paymove/README.md",
 ]
-SECRET = re.compile(r"(?:sk_live_|sk_test_|whsec_|ghp_|xox[bp]-)[A-Za-z0-9]{8,}")
+SECRET = re.compile(r"(?:sk_live_|sk_test_|whsec_|ghp_|xox[bp]-)[A-Za-z0-9]{8,}|X-API-KEY:\s*[A-Za-z0-9_]{16,}")
+TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".sh", ".toml", ".svg"}
+LINK = re.compile(r"\]\((\.{1,2}/[^)#\s]*)")
 
 
 def fail(message):
@@ -27,12 +30,22 @@ def fail(message):
     sys.exit(1)
 
 
+def read(path):
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def repo_files():
+    for path in sorted(ROOT.rglob("*")):
+        if ".git" not in path.parts and path.is_file():
+            yield path
+
+
 def main():
     for path in sorted(ROOT.rglob("*.json")):
         if ".git" in path.parts:
             continue
         try:
-            json.loads(path.read_text(encoding="utf-8"))
+            json.loads(read(path))
         except json.JSONDecodeError as error:
             fail(f"{path.relative_to(ROOT)} is not valid JSON: {error}")
 
@@ -40,20 +53,26 @@ def main():
         path = ROOT / relative
         if not path.is_file():
             fail(f"missing {relative}")
-        if WALLET_URL not in path.read_text(encoding="utf-8"):
+        if WALLET_URL not in read(path):
             fail(f"{relative} does not mention {WALLET_URL}")
 
-    for path in sorted((ROOT / "examples" / "wallet").glob("*.json")):
-        if WALLET_URL not in path.read_text(encoding="utf-8"):
+    examples = sorted((ROOT / "examples" / "wallet").glob("*.json"))
+    if not examples:
+        fail("examples/wallet has no JSON examples")
+    for path in examples:
+        if WALLET_URL not in read(path):
             fail(f"{path.relative_to(ROOT)} does not point to {WALLET_URL}")
 
-    for path in sorted(ROOT.rglob("*")):
-        if ".git" in path.parts or not path.is_file() or path.suffix not in {".md", ".json", ".yml", ".txt"}:
-            continue
-        if SECRET.search(path.read_text(encoding="utf-8")):
-            fail(f"{path.relative_to(ROOT)} contains a credential-shaped value")
+    for path in repo_files():
+        if path.suffix == ".md":
+            for target in LINK.findall(read(path)):
+                if not (path.parent / target).exists():
+                    fail(f"{path.relative_to(ROOT)} links to missing {target}")
+        if path.suffix in TEXT_SUFFIXES or path.name.startswith(".env"):
+            if SECRET.search(read(path)):
+                fail(f"{path.relative_to(ROOT)} contains a credential-shaped value")
 
-    print("ok: JSON files, wallet URL in docs and examples, no credential-shaped values")
+    print("ok: JSON files, wallet URL in docs and examples, relative links, no credential-shaped values")
 
 
 if __name__ == "__main__":
