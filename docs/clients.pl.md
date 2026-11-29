@@ -47,6 +47,8 @@ Możesz też napisać do swojego Bota: „Add this MCP server: https://ai.paymov
 
 Nie dodawaj bloku `auth`. Paymove obsługuje dynamiczną rejestrację klienta.
 
+> **Jeszcze niepotwierdzone:** logowanie w aplikacji Cursor na komputerze używa przekierowania `cursor://`. Nie potwierdziliśmy jeszcze, że to logowanie działa z Paymove. Jeśli się nie uda, napisz do nas na info@paymove.io.
+
 ## Claude (claude.ai, Claude Desktop, aplikacja mobilna)
 
 Konektor dodany raz na koncie Claude działa w przeglądarce, w Claude Desktop i w aplikacjach mobilnych.

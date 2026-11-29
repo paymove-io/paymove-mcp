@@ -3,7 +3,6 @@
 Connects Grok Bot to Paymove's official MCP server at `https://ai.paymove.io/mcp`.
 
 Find and pay for tickets, attractions, parking and local services in Poland with BLIK.
-Requires a Polish bank account with BLIK.
 
 ## About this connector
 
