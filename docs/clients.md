@@ -47,8 +47,6 @@ You can also ask your Bot: "Add this MCP server: https://ai.paymove.io/mcp".
 
 Do not add an `auth` block. Paymove supports dynamic client registration.
 
-> **Not yet confirmed:** sign-in from the Cursor desktop app uses a `cursor://` redirect. We have not yet confirmed that this sign-in works with Paymove. If it fails, tell us at info@paymove.io.
-
 ## Claude (claude.ai, Claude Desktop, mobile)
 
 A connector you add once in your Claude account works on the web, in Claude Desktop and in the mobile apps.
