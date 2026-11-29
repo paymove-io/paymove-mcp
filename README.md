@@ -11,9 +11,9 @@
 <br />
 <br />
 
-**Official Model Context Protocol (MCP) Server for [Paymove](https://paymove.io)**
+**Official Model Context Protocol (MCP) servers for [Paymove](https://paymove.io)**
 
-Buy city tickets and pay for parking across Poland without an API key, or launch checkouts and payment links in one sentence.
+Buy tickets, parking and local services in Poland from an AI assistant, or launch checkouts and payment links in one sentence.
 
 <br />
 
@@ -27,11 +27,72 @@ Buy city tickets and pay for parking across Poland without an API key, or launch
 
 <br />
 
-## Quick Start
+## Servers in this catalog
 
-**MCP Endpoint:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
+| Server | For | URL | Sign-in |
+| :--- | :--- | :--- | :--- |
+| [**Paymove Wallet for AI assistants**](#paymove-wallet-for-ai-assistants) | People who buy in a chat | `https://ai.paymove.io/mcp` | Google (OAuth) |
+| [**Partner API MCP**](#partner-api-mcp) | Merchants, partners and developers | `https://api.paymove.io/api/mcp` | None for public tools, `X-API-KEY` for partner tools |
 
-### 1. Public Mode (No API Key Required)
+Both use Streamable HTTP.
+
+<br />
+
+## Paymove Wallet for AI assistants
+
+Buy tickets, parking and local services in Poland, right in the chat. The assistant prepares the payment, you confirm it in your banking app.
+
+- **Server:** `https://ai.paymove.io/mcp`
+- **Sign-in:** Google, on Paymove's own page. No API key. The client registers itself.
+- **Payments:** The assistant only prepares the payment. You always confirm it yourself in your banking app. Limits: 500 PLN per purchase, 1,000 PLN per day.
+- **Your data:** address and plates come from your Paymove wallet, not from the chat.
+- **Disconnect:** in your client's settings, or in your Paymove wallet under Apps.
+
+### Quick Start
+
+**MCP Endpoint:** `https://ai.paymove.io/mcp` *(Streamable HTTP, sign-in with Google)*
+
+**Cursor (`~/.cursor/mcp.json`):**
+
+```json
+{
+  "mcpServers": {
+    "paymove": {
+      "url": "https://ai.paymove.io/mcp"
+    }
+  }
+}
+```
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http paymove https://ai.paymove.io/mcp
+```
+
+Your client opens the Google sign-in when you first connect. Leave Client ID, Client secret and headers empty.
+
+**Set it up in your assistant:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code and other MCP clients](./docs/clients.md).
+
+The catalog package (plugin manifest, MCP config, README and logo) is in [`plugins/paymove/`](./plugins/paymove/). It contains no server code.
+
+Privacy policy: https://www.paymove.io/polityka-prywatnosci · Terms (in Polish): https://www.paymove.io/en/regulamin · Support: info@paymove.io
+
+<br />
+
+---
+
+<br />
+
+## Partner API MCP
+
+For merchants, partners and developers. If you want to buy in a chat, use the [Paymove Wallet](#paymove-wallet-for-ai-assistants) above.
+
+### Partner API quick start
+
+**Partner API MCP Endpoint:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
+
+#### 1. Public Mode (No API Key Required)
 
 Without an API key, `tools/list` returns five public purchase tools: `search-public-products`, `go-purchase`, `pay-purchase`, `parking-purchase`, and `get-payment-status`. An agent searches active services, loads variants and prices, quotes `expectedTotal`, and pays. The default payment is `productLink` on the Paymove page, outside the chat. That link is mandatory in ChatGPT. A BLIK code inside the chat is only for a platform that allows it, and only in the call that starts the payment. The full process is in [Agent payment process](./docs/agent-payment.md).
 
@@ -55,7 +116,7 @@ claude mcp add --transport http paymove https://api.paymove.io/api/mcp
 
 <br />
 
-### 2. Merchant Mode (With `X-API-KEY`)
+#### 2. Merchant Mode (With `X-API-KEY`)
 
 Catalog and management tools (`list-partner-products`, `go-get-product`, `parking-get-pricing`, `list-pay-pricing-entries`, and the other partner tools in the reference below) are documented in this repository as the partner surface. They require `X-API-KEY: <YOUR_PAYMOVE_API_KEY>`. The running server decides which of them a key actually exposes. `list-partner-products` returns up to 100 products belonging to the authenticated partner account. Generate the key in [panel.paymove.io](https://panel.paymove.io).
 
@@ -89,7 +150,9 @@ claude mcp add --transport http paymove https://api.paymove.io/api/mcp \
 
 ## Available Services & Locations
 
-Paymove currently provides **615 active public services across 69 cities in Poland**:
+Paymove works in **50+ cities in Poland directly and 150+ through partners**. The list below is a snapshot of public services from 26 October 2026. For the current list, call `search-public-products`.
+
+In that snapshot:
 - **32** ticket, attraction, museum, zoo, transit, and payment services (`GO` & `PAY`)
 - **583** municipal paid parking zones (SPP) and city car parks (`PARKING`)
 
