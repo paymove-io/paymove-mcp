@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "paymove": {
+      "type": "http",
+      "url": "https://ai.paymove.io/mcp",
+      "placement": "server"
+    }
+  }
+}

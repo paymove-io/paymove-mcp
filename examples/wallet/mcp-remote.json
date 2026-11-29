@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "paymove": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://ai.paymove.io/mcp"]
+    }
+  }
+}

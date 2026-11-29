@@ -1,0 +1,25 @@
+{
+  "name": "paymove",
+  "displayName": "Paymove",
+  "version": "1.0.0",
+  "minClientVersions": {
+    "cursor": "never"
+  },
+  "description": "Buy tickets, parking and local services in Poland, right in the chat. The assistant prepares the payment, you confirm it in your banking app.",
+  "author": {
+    "name": "Paymove",
+    "email": "info@paymove.io"
+  },
+  "homepage": "https://www.paymove.io/en/ai-catalog",
+  "repository": "https://github.com/cursor/plugins",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "paymove", "blik", "payments", "tickets", "attractions", "events",
+    "parking", "local services", "poland", "polish", "pln",
+    "shopping", "grok", "mcp"
+  ],
+  "category": "integrations",
+  "tags": ["paymove", "payments", "blik", "parking", "tickets", "grok", "mcp"],
+  "mcpServers": "./mcp.json"
+}

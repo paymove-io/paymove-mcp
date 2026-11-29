@@ -11,9 +11,9 @@
 <br />
 <br />
 
-**Oficjalny serwer Model Context Protocol (MCP) dla [Paymove](https://paymove.io)**
+**Oficjalne serwery Model Context Protocol (MCP) dla [Paymove](https://paymove.io)**
 
-Kupuj bilety miejskie i opłacaj parkingi w całej Polsce przez agenta bez klucza API albo uruchamiaj płatności jednym zdaniem.
+Kupuj bilety, parkingi i lokalne usługi w Polsce przez asystenta AI albo uruchamiaj płatności jednym zdaniem.
 
 <br />
 
@@ -27,11 +27,58 @@ Kupuj bilety miejskie i opłacaj parkingi w całej Polsce przez agenta bez klucz
 
 <br />
 
-## Szybki start
+## Serwery w tym katalogu
+
+| Serwer | Dla kogo | URL | Logowanie |
+| :--- | :--- | :--- | :--- |
+| [**Portfel Paymove dla asystentów AI**](#portfel-paymove-dla-asystentów-ai) | Osoby, które kupują w czacie | `https://ai.paymove.io/mcp` | Google (OAuth) |
+| [**Partner API MCP**](#partner-api-mcp) | Sprzedawcy, partnerzy i deweloperzy | `https://api.paymove.io/api/mcp` | Bez logowania dla narzędzi publicznych, `X-API-KEY` dla partnerskich |
+
+Oba działają przez Streamable HTTP.
+
+<br />
+
+## Portfel Paymove dla asystentów AI
+
+Kupuj bilety, parkingi i lokalne usługi w Polsce prosto w czacie. Asystent przygotowuje płatność, a Ty potwierdzasz ją w aplikacji bankowej.
+
+- **Serwer:** `https://ai.paymove.io/mcp`
+- **Logowanie:** Google, na stronie Paymove. Bez klucza API. Klient rejestruje się sam.
+- **Płatności:** Asystent tylko przygotowuje płatność. Zawsze potwierdzasz ją sam w aplikacji bankowej. Limity: 500 PLN za zakup, 1000 PLN dziennie.
+- **Twoje dane:** adres i tablice rejestracyjne pochodzą z Twojego portfela Paymove, nie z czatu.
+- **Odłączanie:** w ustawieniach klienta albo w portfelu Paymove, w sekcji aplikacji.
+
+**Jak podłączyć w swoim asystencie:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code i inne klienty MCP](./docs/clients.pl.md).
+
+Najprostsza konfiguracja to zdalny serwer MCP z samym adresem:
+
+```json
+{
+  "mcpServers": {
+    "paymove": {
+      "url": "https://ai.paymove.io/mcp"
+    }
+  }
+}
+```
+
+Paczka katalogowa (manifest pluginu, konfiguracja MCP, README i logo) jest w [`plugins/paymove/`](./plugins/paymove/). Nie zawiera kodu serwera.
+
+Polityka prywatności: https://www.paymove.io/polityka-prywatnosci · Regulamin: https://www.paymove.io/en/regulamin · Wsparcie: info@paymove.io
+
+<br />
+
+---
+
+<br />
+
+## Partner API MCP
+
+### Szybki start
 
 **Adres serwera MCP:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
 
-### 1. Tryb publiczny (bez klucza API)
+#### 1. Tryb publiczny (bez klucza API)
 
 Bez klucza API `tools/list` zwraca pięć publicznych narzędzi zakupowych: `search-public-products`, `go-purchase`, `pay-purchase`, `parking-purchase` i `get-payment-status`. Agent wyszukuje usługę, pobiera warianty i ceny, liczy `expectedTotal` i prowadzi płatność. Domyślnie płaci się linkiem `productLink` na stronie Paymove, poza czatem. W ChatGPT ten link jest obowiązkowy. Kod BLIK w czacie jest tylko tam, gdzie platforma na to pozwala, i tylko w wywołaniu, które uruchamia płatność. Cały proces: [Proces płatności dla agenta](./docs/agent-payment.pl.md).
 
@@ -55,7 +102,7 @@ claude mcp add --transport http paymove https://api.paymove.io/api/mcp
 
 <br />
 
-### 2. Tryb partnerski (z kluczem `X-API-KEY`)
+#### 2. Tryb partnerski (z kluczem `X-API-KEY`)
 
 Narzędzia katalogu i zarządzania (`list-partner-products`, `go-get-product`, `parking-get-pricing`, `list-pay-pricing-entries` i pozostałe narzędzia partnerskie z opisu poniżej) są w tym repozytorium opisane jako powierzchnia partnerska. Wymagają nagłówka `X-API-KEY: <YOUR_PAYMOVE_API_KEY>`. Działający serwer decyduje, które z nich dany klucz faktycznie wystawia. `list-partner-products` zwraca do 100 produktów należących do zalogowanego konta partnera. Klucz generujesz w [panel.paymove.io](https://panel.paymove.io).
 
@@ -89,7 +136,9 @@ claude mcp add --transport http paymove https://api.paymove.io/api/mcp \
 
 ## Dostępne usługi i lokalizacje
 
-W sieci Paymove działa obecnie **615 aktywnych usług publicznych w 69 miastach w Polsce**:
+Paymove działa w **ponad 50 miastach w Polsce bezpośrednio i w ponad 150 przez partnerów**. Lista poniżej to stan usług publicznych z 26 października 2026. Aktualną listę zwraca `search-public-products`.
+
+W tym zestawieniu:
 - **32** usługi biletowe, muzea, ogrody zoologiczne, atrakcje, komunikacja miejska i płatności (`GO` oraz `PAY`)
 - **583** strefy płatnego parkowania (SPP) i parkingi miejskie (`PARKING`)
 
