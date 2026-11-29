@@ -51,12 +51,20 @@ Do not add an `auth` block. Paymove supports dynamic client registration.
 
 A connector you add once in your Claude account works on the web, in Claude Desktop and in the mobile apps.
 
-1. Open **Customize > Connectors**.
-2. Choose **Add**, then **Custom**, then **Web**.
-3. Name: `Paymove`. URL: `https://ai.paymove.io/mcp`. Choose **Add**.
-4. Choose **Connect**, sign in with Google and allow access.
+**Free, Pro and Max (individual plans):**
 
-Free plans can add one custom connector. On Team and Enterprise plans an owner adds the connector first, then each person connects their own account.
+1. Open **Customize > Connectors**.
+2. Choose **+ Add**, then **Add custom connector**.
+3. Name: `Paymove`. URL: `https://ai.paymove.io/mcp`. Choose **Continue**.
+4. Keep the detected sign-in settings. Under **OAuth client**, keep **Use Claude's published identity** or **Register automatically**. Choose **Add**.
+5. Choose **Connect**, sign in with Google and allow access.
+
+Free plans can add one custom connector.
+
+**Team and Enterprise:**
+
+1. An owner opens **Organization settings > Connectors**, chooses **Add**, hovers over **Custom** and selects **Web**, enters the name `Paymove` and the URL `https://ai.paymove.io/mcp`, and chooses **Add**.
+2. Each person then opens **Customize > Connectors**, finds Paymove and chooses **Connect** to sign in with Google.
 
 ## Claude Code
 
@@ -68,7 +76,7 @@ Then run `/mcp` in Claude Code, select `paymove` and choose **Authenticate**. Yo
 
 ## ChatGPT
 
-Use ChatGPT on the web.
+Use ChatGPT on the web. Custom MCP servers with full MCP support, including write actions such as payments, are available on ChatGPT Business and Enterprise/Edu. In a Business workspace only admins and owners can add them. Pro can connect custom MCP servers with read/fetch permissions only, so it cannot pay. OpenAI does not list Plus or Free.
 
 1. Open **Plugins**, select the plus button, then **Add custom MCP server**.
 2. Name: `Paymove`. Under **Connection**, Server URL: `https://ai.paymove.io/mcp`.
@@ -121,7 +129,7 @@ A client that only runs local (stdio) servers can use [`mcp-remote`](https://git
 }
 ```
 
-A client with no remote MCP and no OAuth support cannot use the wallet. There is no API key for it.
+A client that supports neither remote MCP with OAuth nor `mcp-remote` cannot use the wallet. There is no API key for it.
 
 ## Disconnect
 
@@ -133,11 +141,11 @@ The Partner API MCP is a different server: `https://api.paymove.io/api/mcp`. Wit
 
 | Client | How to send the key |
 | :--- | :--- |
-| Cursor | `"headers": { "X-API-KEY": "YOUR_PAYMOVE_API_KEY" }` next to `url` in `mcp.json` |
+| Cursor | `"headers": { "X-API-KEY": "${env:PAYMOVE_API_KEY}" }` next to `url` in `mcp.json`, with the key in the `PAYMOVE_API_KEY` environment variable |
 | Claude Code | `claude mcp add --transport http paymove https://api.paymove.io/api/mcp --header "X-API-KEY: YOUR_PAYMOVE_API_KEY"` |
 | VS Code | `"headers": { "X-API-KEY": "YOUR_PAYMOVE_API_KEY" }` next to `url` in the server entry |
 | Grok Bot | **Add a custom connector**, Remote HTTPS, HTTP header `X-API-KEY` |
-| ChatGPT | The custom MCP form offers OAuth or no authentication, so only the public tools (no key) work |
+| ChatGPT | The custom MCP form offers OAuth or no authentication, so only the public tools (no key) work. Plan limits from the [ChatGPT](#chatgpt) section apply |
 
 Keep the key out of shared files and out of the chat.
 
@@ -147,7 +155,7 @@ Keep the key out of shared files and out of the chat.
 - Cursor: https://cursor.com/docs/mcp
 - Claude connectors: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp and https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities
 - Claude Code: https://code.claude.com/docs/en/mcp
-- ChatGPT: https://developers.openai.com/api/docs/guides/custom-mcp-server
+- ChatGPT: https://developers.openai.com/api/docs/guides/custom-mcp-server and https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 - VS Code: https://code.visualstudio.com/docs/agent-customization/mcp-servers/ and https://code.visualstudio.com/docs/agents/reference/mcp-configuration
 - mcp-remote: https://github.com/geelen/mcp-remote
 

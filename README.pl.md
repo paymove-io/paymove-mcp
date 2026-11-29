@@ -64,7 +64,7 @@ Najprostsza konfiguracja to zdalny serwer MCP z samym adresem:
 
 Paczka katalogowa (manifest pluginu, konfiguracja MCP, README i logo) jest w [`plugins/paymove/`](./plugins/paymove/). Nie zawiera kodu serwera.
 
-Polityka prywatności: https://www.paymove.io/polityka-prywatnosci · Regulamin: https://www.paymove.io/en/regulamin · Wsparcie: info@paymove.io
+Polityka prywatności: https://www.paymove.io/polityka-prywatnosci · Regulamin: https://www.paymove.io/regulamin · Wsparcie: info@paymove.io
 
 <br />
 

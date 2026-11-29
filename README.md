@@ -64,7 +64,7 @@ The fastest setup is a remote MCP server with the URL only:
 
 The catalog package (plugin manifest, MCP config, README and logo) is in [`plugins/paymove/`](./plugins/paymove/). It contains no server code.
 
-Privacy policy: https://www.paymove.io/polityka-prywatnosci · Terms: https://www.paymove.io/en/regulamin · Support: info@paymove.io
+Privacy policy: https://www.paymove.io/polityka-prywatnosci · Terms (in Polish): https://www.paymove.io/en/regulamin · Support: info@paymove.io
 
 <br />
 
