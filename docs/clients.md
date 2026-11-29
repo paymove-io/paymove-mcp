@@ -2,7 +2,7 @@
 
 This guide covers the **Paymove Wallet for AI assistants**: `https://ai.paymove.io/mcp`. You sign in with Google. You need no API key.
 
-Polish version: [`clients.pl.md`](./clients.pl.md). For the Partner API MCP (`api.paymove.io`, with an API key), see [Partner API MCP](#partner-api-mcp-with-an-api-key) at the end.
+Polish version: [`clients.pl.md`](./clients.pl.md).
 
 ## What you need
 
@@ -134,20 +134,6 @@ A client that supports neither remote MCP with OAuth nor `mcp-remote` cannot use
 ## Disconnect
 
 Remove Paymove in your client's connector or MCP settings, or in your Paymove wallet under **Apps**.
-
-## Partner API MCP (with an API key)
-
-The Partner API MCP is a different server: `https://api.paymove.io/api/mcp`. Without a key it offers the public purchase tools. With `X-API-KEY` it adds the partner tools. Details are in the [README](../README.md#partner-api-mcp).
-
-| Client | How to send the key |
-| :--- | :--- |
-| Cursor | `"headers": { "X-API-KEY": "${env:PAYMOVE_API_KEY}" }` next to `url` in `mcp.json`, with the key in the `PAYMOVE_API_KEY` environment variable |
-| Claude Code | `claude mcp add --transport http paymove https://api.paymove.io/api/mcp --header "X-API-KEY: YOUR_PAYMOVE_API_KEY"` |
-| VS Code | `"headers": { "X-API-KEY": "YOUR_PAYMOVE_API_KEY" }` next to `url` in the server entry |
-| Grok Bot | **Add a custom connector**, Remote HTTPS, HTTP header `X-API-KEY` |
-| ChatGPT | The custom MCP form offers OAuth or no authentication, so only the public tools (no key) work. Plan limits from the [ChatGPT](#chatgpt) section apply |
-
-Keep the key out of shared files and out of the chat.
 
 ## Sources
 
