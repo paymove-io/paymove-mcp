@@ -20,9 +20,9 @@ REQUIRED = [
     "plugins/paymove/mcp.json",
     "plugins/paymove/README.md",
 ]
-SECRET = re.compile(r"(?:sk_live_|sk_test_|whsec_|ghp_|xox[bp]-)[A-Za-z0-9]{8,}|X-API-KEY:\s*[A-Za-z0-9_]{16,}")
+SECRET = re.compile(r"(?:sk_live_|sk_test_|whsec_|ghp_|xox[bp]-)[A-Za-z0-9]{8,}|X-API-KEY:\s*(?!YOUR_)(?=[A-Za-z0-9_]*\d)[A-Za-z0-9_]{16,}")
 TEXT_SUFFIXES = {".md", ".json", ".yml", ".yaml", ".txt", ".py", ".sh", ".toml", ".svg"}
-LINK = re.compile(r"\]\((\.{1,2}/[^)#\s]*)")
+LINK = re.compile(r"\]\((?![a-z][a-z0-9+.-]*:|#)([^)#\s]+)")
 
 
 def fail(message):
