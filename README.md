@@ -48,9 +48,11 @@ Buy tickets, parking and local services in Poland, right in the chat. The assist
 - **Your data:** address and plates come from your Paymove wallet, not from the chat.
 - **Disconnect:** in your client's settings, or in your Paymove wallet under Apps.
 
-**Set it up in your assistant:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code and other MCP clients](./docs/clients.md).
+### Quick Start
 
-The fastest setup is a remote MCP server with the URL only:
+**MCP Endpoint:** `https://ai.paymove.io/mcp` *(Streamable HTTP, sign-in with Google)*
+
+**Cursor (`~/.cursor/mcp.json`):**
 
 ```json
 {
@@ -61,6 +63,16 @@ The fastest setup is a remote MCP server with the URL only:
   }
 }
 ```
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http paymove https://ai.paymove.io/mcp
+```
+
+Your client opens the Google sign-in when you first connect. Leave Client ID, Client secret and headers empty.
+
+**Set it up in your assistant:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code and other MCP clients](./docs/clients.md).
 
 The catalog package (plugin manifest, MCP config, README and logo) is in [`plugins/paymove/`](./plugins/paymove/). It contains no server code.
 
@@ -74,9 +86,11 @@ Privacy policy: https://www.paymove.io/polityka-prywatnosci · Terms (in Polish)
 
 ## Partner API MCP
 
-### Quick Start
+For merchants, partners and developers. If you want to buy in a chat, use the [Paymove Wallet](#paymove-wallet-for-ai-assistants) above.
 
-**MCP Endpoint:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
+### Partner API quick start
+
+**Partner API MCP Endpoint:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
 
 #### 1. Public Mode (No API Key Required)
 

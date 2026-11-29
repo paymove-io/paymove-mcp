@@ -48,9 +48,11 @@ Kupuj bilety, parkingi i lokalne usługi w Polsce prosto w czacie. Asystent przy
 - **Twoje dane:** adres i tablice rejestracyjne pochodzą z Twojego portfela Paymove, nie z czatu.
 - **Odłączanie:** w ustawieniach klienta albo w portfelu Paymove, w sekcji aplikacji.
 
-**Jak podłączyć w swoim asystencie:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code i inne klienty MCP](./docs/clients.pl.md).
+### Szybki start
 
-Najprostsza konfiguracja to zdalny serwer MCP z samym adresem:
+**Adres serwera MCP:** `https://ai.paymove.io/mcp` *(Streamable HTTP, logowanie przez Google)*
+
+**Cursor (`~/.cursor/mcp.json`):**
 
 ```json
 {
@@ -61,6 +63,16 @@ Najprostsza konfiguracja to zdalny serwer MCP z samym adresem:
   }
 }
 ```
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http paymove https://ai.paymove.io/mcp
+```
+
+Przy pierwszym połączeniu klient otworzy logowanie przez Google. Client ID, Client secret i nagłówki zostaw puste.
+
+**Jak podłączyć w swoim asystencie:** [Grok Bot, Cursor, Claude, Claude Code, ChatGPT, VS Code i inne klienty MCP](./docs/clients.pl.md).
 
 Paczka katalogowa (manifest pluginu, konfiguracja MCP, README i logo) jest w [`plugins/paymove/`](./plugins/paymove/). Nie zawiera kodu serwera.
 
@@ -74,9 +86,11 @@ Polityka prywatności: https://www.paymove.io/polityka-prywatnosci · Regulamin:
 
 ## Partner API MCP
 
-### Szybki start
+Dla sprzedawców, partnerów i deweloperów. Jeśli chcesz kupować w czacie, użyj [Portfela Paymove](#portfel-paymove-dla-asystentów-ai) powyżej.
 
-**Adres serwera MCP:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
+### Szybki start Partner API
+
+**Adres serwera Partner API MCP:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
 
 #### 1. Tryb publiczny (bez klucza API)
 
