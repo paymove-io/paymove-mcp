@@ -11,9 +11,9 @@
 <br />
 <br />
 
-**Oficjalne serwery Model Context Protocol (MCP) dla [Paymove](https://paymove.io)**
+**Oficjalny serwer Model Context Protocol (MCP) dla [Paymove](https://paymove.io)**
 
-Kupuj bilety, parkingi i lokalne usługi w Polsce przez asystenta AI albo uruchamiaj płatności jednym zdaniem.
+Kupuj bilety, parkingi i lokalne usługi w Polsce przez asystenta AI.
 
 <br />
 
@@ -24,17 +24,6 @@ Kupuj bilety, parkingi i lokalne usługi w Polsce przez asystenta AI albo urucha
 <br />
 
 ---
-
-<br />
-
-## Serwery w tym katalogu
-
-| Serwer | Dla kogo | URL | Logowanie |
-| :--- | :--- | :--- | :--- |
-| [**Portfel Paymove dla asystentów AI**](#portfel-paymove-dla-asystentów-ai) | Osoby, które kupują w czacie | `https://ai.paymove.io/mcp` | Google (OAuth) |
-| [**Partner API MCP**](#partner-api-mcp) | Sprzedawcy, partnerzy i deweloperzy | `https://api.paymove.io/api/mcp` | Bez logowania dla narzędzi publicznych, `X-API-KEY` dla partnerskich |
-
-Oba działają przez Streamable HTTP.
 
 <br />
 
@@ -84,73 +73,9 @@ Polityka prywatności: https://www.paymove.io/polityka-prywatnosci · Regulamin:
 
 <br />
 
-## Partner API MCP
-
-Dla sprzedawców, partnerów i deweloperów. Jeśli chcesz kupować w czacie, użyj [Portfela Paymove](#portfel-paymove-dla-asystentów-ai) powyżej.
-
-### Szybki start Partner API
-
-**Adres serwera Partner API MCP:** `https://api.paymove.io/api/mcp` *(Streamable HTTP)*
-
-#### 1. Tryb publiczny (bez klucza API)
-
-Bez klucza API `tools/list` zwraca pięć publicznych narzędzi zakupowych: `search-public-products`, `go-purchase`, `pay-purchase`, `parking-purchase` i `get-payment-status`. Agent wyszukuje usługę, pobiera warianty i ceny, liczy `expectedTotal` i prowadzi płatność. Domyślnie płaci się linkiem `productLink` na stronie Paymove, poza czatem. W ChatGPT ten link jest obowiązkowy. Kod BLIK w czacie jest tylko tam, gdzie platforma na to pozwala, i tylko w wywołaniu, które uruchamia płatność. Cały proces: [Proces płatności dla agenta](./docs/agent-payment.pl.md).
-
-**Claude Code:**
-
-```bash
-claude mcp add --transport http paymove https://api.paymove.io/api/mcp
-```
-
-**Cursor (`.cursor/mcp.json`):**
-
-```json
-{
-  "mcpServers": {
-    "paymove": {
-      "url": "https://api.paymove.io/api/mcp"
-    }
-  }
-}
-```
-
-<br />
-
-#### 2. Tryb partnerski (z kluczem `X-API-KEY`)
-
-Narzędzia katalogu i zarządzania (`list-partner-products`, `go-get-product`, `parking-get-pricing`, `list-pay-pricing-entries` i pozostałe narzędzia partnerskie z opisu poniżej) są w tym repozytorium opisane jako powierzchnia partnerska. Wymagają nagłówka `X-API-KEY: <YOUR_PAYMOVE_API_KEY>`. Działający serwer decyduje, które z nich dany klucz faktycznie wystawia. `list-partner-products` zwraca do 100 produktów należących do zalogowanego konta partnera. Klucz generujesz w [panel.paymove.io](https://panel.paymove.io).
-
-**Claude Code:**
-
-```bash
-claude mcp add --transport http paymove https://api.paymove.io/api/mcp \
-  --header "X-API-KEY: YOUR_PAYMOVE_API_KEY"
-```
-
-**Cursor (`.cursor/mcp.json`):**
-
-```json
-{
-  "mcpServers": {
-    "paymove": {
-      "url": "https://api.paymove.io/api/mcp",
-      "headers": {
-        "X-API-KEY": "YOUR_PAYMOVE_API_KEY"
-      }
-    }
-  }
-}
-```
-
-<br />
-
----
-
-<br />
-
 ## Dostępne usługi i lokalizacje
 
-Paymove działa w **ponad 50 miastach w Polsce bezpośrednio i w ponad 150 przez partnerów**. Lista poniżej to stan usług publicznych z 26 października 2026. Aktualną listę zwraca `search-public-products`.
+Paymove działa w **ponad 50 miastach w Polsce bezpośrednio i w ponad 150 przez partnerów**. Lista poniżej to stan usług publicznych z 26 października 2026. Aktualną listę poda Ci asystent z podłączonym Paymove.
 
 W tym zestawieniu:
 - **32** usługi biletowe, muzea, ogrody zoologiczne, atrakcje, komunikacja miejska i płatności (`GO` oraz `PAY`)
@@ -819,69 +744,6 @@ W tym zestawieniu:
 | Szczecin | SPP — Św. Ducha poczta | [https://park.paymove.io/97po](https://park.paymove.io/97po) |
 
 </details>
-
-<br />
-
----
-
-<br />
-
-## Proces płatności dla agenta
-
-Każdy zakup idzie tymi siedmioma krokami. Szczegóły, tekst `instructions` dla `initialize` i opis każdego narzędzia są w [`docs/agent-payment.pl.md`](./docs/agent-payment.pl.md) i [`docs/mcp-agent-contract.json`](./docs/mcp-agent-contract.json).
-
-1. Znajdź produkt przez `search-public-products`, potem pobierz warianty i ceny przez `go-purchase`, `pay-purchase` albo `parking-purchase`. Pokaż warianty. Wybiera użytkownik.
-2. Ustal wariant, ilość i email. Gdy email jest już znany, zapytaj: „Wysłać na ten sam adres?”
-3. Zrób wycenę bez kodu BLIK. Pokaż sprzedawcę (`merchant`), produkt, sumę pozycji, opłatę i `expectedTotal`. Ważność pokaż tylko wtedy, gdy poda ją narzędzie.
-4. Czekaj na wyraźną akceptację tego `expectedTotal`.
-5. Domyślnie zapłać przez `productLink`, poza czatem. W ChatGPT ten link jest obowiązkowy. Kod BLIK w czacie wysyłasz tylko na platformie, która na to pozwala, i tylko w wywołaniu, które uruchamia płatność.
-6. Gdy płatność jest w toku albo jej wynik jest nieznany, wywołaj `get-payment-status`. Poprzednia płatność zostaje jedyną rozpoczętą.
-7. Podaj użytkownikowi status i miejsce, w które trafił bilet albo potwierdzenie: potwierdzony email oraz `summaryLink`, gdy narzędzie go zwraca.
-
-Kod BLIK nie jest zapisywany ani powtarzany. Agent nie zgaduje wariantu ani kwoty.
-
-Żywy serwer nie zwraca jeszcze tego tekstu w `initialize.instructions`. Klient, który czyta tylko `tools/list`, nadal widzi opisy z backendu. To repozytorium jest kopią, za którą mogą iść agenci i backend.
-
-## Publiczne narzędzia zakupowe
-
-Schematy: [`docs/purchase-tools.md`](./docs/purchase-tools.md). Opisy, których trzyma się agent: [`docs/mcp-agent-contract.json`](./docs/mcp-agent-contract.json).
-
-| Narzędzie | Rola |
-| :--- | :--- |
-| `search-public-products` | Znajduje produkt i jego `productLink` |
-| `go-purchase` | Warianty GO, wycena i BLIK w czacie tylko tam, gdzie platforma pozwala |
-| `pay-purchase` | Opcje PAY, wycena i BLIK w czacie tylko tam, gdzie platforma pozwala |
-| `parking-purchase` | Wycena parkingu. `STANDARD` wymaga `durationMinutes`. `EXTERNAL_PRICING` bierze kwotę z tablicy |
-| `get-payment-status` | Odczyt statusu. Nie uruchamia płatności |
-
-## Narzędzia partnerskie katalogu i zarządzania (opis)
-
-Pełna specyfikacja parametrów znajduje się w [`docs/tools.md`](./docs/tools.md). Wszystkie kwoty podawane są w **groszach** (`1000` = `10,00 PLN`). To opis partnerski w tym repozytorium. Tych narzędzi nie było na nieuwierzytelnionym `tools/list` sprawdzonym 14 listopada 2026.
-
-| Domena | Narzędzie | Autoryzacja | Opis |
-| :--- | :--- | :--- | :--- |
-| **Katalog** | `search-public-products` | Publiczne | Wyszukiwanie aktywnych produktów publicznych po `query`, `location` i `productType` (`GO`, `PAY`, `PARKING`). Zwraca `productLink`, stronicowane przez `limit`, `page` i `hasMore` |
-| **Katalog** | `list-partner-products` | `X-API-KEY` | Lista produktów zalogowanego partnera dla wymaganego `productType` (`PAY`, `GO`, `PARKING`) |
-| **Pay&Go** | `go-get-product` | `X-API-KEY` | Pobranie cennika biletów i bezpośredniego linku zakupowego dla produktu `GO` |
-| **Pay&Go** | `go-create-product` | `X-API-KEY` | Utworzenie nowej strony biletowej lub produktowej (`go.paymove.io/{id}`) |
-| **Pay&Go** | `go-add-ticket-option` | `X-API-KEY` | Dodanie nowego wariantu biletu do produktu `GO` |
-| **Pay&Go** | `go-update-ticket-option` | `X-API-KEY` | Aktualizacja wariantu biletu na produkcie `GO` |
-| **Pay&Go** | `go-delete-ticket-option` | `X-API-KEY` | Usunięcie wariantu biletu z produktu `GO` |
-| **Pay&Go** | `go-update-product` | `X-API-KEY` | Aktualizacja układu, ustawień wyświetlania, nagłówków kroków lub linku na podsumowaniu produktu `GO` |
-| **Pay&Go** | `go-set-translations` | `X-API-KEY` | Ustawienie tłumaczeń językowych (`pl-PL`, `en-US`, `de-DE`, `uk-UA`) |
-| **Pay&Go** | `go-generate-image` | `X-API-KEY` | Wygenerowanie ilustracji AI dla produktu `GO` |
-| **Parking** | `parking-get-pricing` | `X-API-KEY` | Pobranie stawek godzinowych, darmowego czasu i limitów dobowych parkingu |
-| **Parking** | `parking-create-product` | `X-API-KEY` | Utworzenie strefy płatnego parkowania (`park.paymove.io/{id}`) |
-| **Parking** | `parking-create-event` | `X-API-KEY` | Zaplanowanie taryfy wydarzeniowej (`EVENT`) lub czasowej zmiany cennika (`PRICING_CHANGE`) dla parkingu |
-| **Pay** | `list-pay-pricing-entries` | `X-API-KEY` | Pobranie opcji cenowych skonfigurowanych na linku płatniczym `PAY` |
-| **Pay** | `create-pay-product` | `X-API-KEY` | Utworzenie linku płatniczego (`pay.paymove.io/{id}`) |
-| **Pay** | `create-subproduct` | `X-API-KEY` | Utworzenie transakcji checkout dla zamówienia (`externalId`) i zwrócenie `redirectUrl` |
-| **Pay** | `update-subproduct` | `X-API-KEY` | Aktualizacja kwoty istniejącej transakcji checkout |
-| **Pay** | `add-pay-pricing-entry` | `X-API-KEY` | Dodanie pozycji cennika do produktu `PAY` |
-| **Pay** | `update-pay-pricing-entry` | `X-API-KEY` | Aktualizacja pozycji cennika na produkcie `PAY` |
-| **Pay** | `delete-pay-pricing-entry` | `X-API-KEY` | Usunięcie pozycji cennika z produktu `PAY` |
-
-`search-public-products` działa bez klucza API i także wtedy, gdy ustawisz `X-API-KEY`. Produkt w odpowiedzi zawiera `productId`, `name` oraz, gdy są ustawione, `fullName`, `shortName`, `productType`, `location`, `currency` i `productLink`. Narzędzia zakupowe z tabeli powyżej też działają bez klucza. Narzędzia partnerskie z tej tabeli wymagają nagłówka `X-API-KEY: <YOUR_PAYMOVE_API_KEY>`, gdy backend je wystawia. `list-partner-products` zwraca do 100 produktów należących do zalogowanego konta partnera. Publiczne cenniki są też dostępne bez klucza pod `GET https://api.paymove.io/api/go/product/{id}/pricing`, `GET https://api.paymove.io/api/parking/product/{id}/pricing` i `GET https://api.paymove.io/api/product/{id}/public`.
 
 <br />
 
